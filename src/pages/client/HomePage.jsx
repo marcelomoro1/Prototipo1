@@ -32,11 +32,11 @@ export default function HomePage() {
       <HeroCarousel />
 
       {produtosPrincipais.length > 0 && (
-        <Container maxWidth="lg" sx={{ py: 8 }}>
+        <Container maxWidth="lg" sx={{ py: { xs: 5, md: 8 } }}>
           <SectionHeading title="Produtos Principais" subtitle="Seleção especial escolhida para você" />
-          <Grid container spacing={2.5}>
+          <Grid container spacing={{ xs: 1.5, sm: 2.5 }}>
             {produtosPrincipais.map((p) => (
-              <Grid key={p.id} size={{ xs: 12, sm: 6, md: 3 }}>
+              <Grid key={p.id} size={{ xs: 6, md: 3 }}>
                 <ProductCard produto={p} />
               </Grid>
             ))}
@@ -45,7 +45,7 @@ export default function HomePage() {
       )}
 
       <Box sx={{ bgcolor: "background.paper", borderTop: "1px solid", borderColor: "divider", borderBottom: "1px solid" }}>
-        <Container maxWidth="lg" sx={{ py: 8 }}>
+        <Container maxWidth="lg" sx={{ py: { xs: 5, md: 8 } }}>
           <SectionHeading
             title="Mais vendidos"
             subtitle="Os favoritos de quem já é da família do mate"
@@ -55,9 +55,9 @@ export default function HomePage() {
               </Button>
             }
           />
-          <Grid container spacing={2.5}>
+          <Grid container spacing={{ xs: 1.5, sm: 2.5 }}>
             {maisVendidos.map((p) => (
-              <Grid key={p.id} size={{ xs: 12, sm: 6, md: 3 }}>
+              <Grid key={p.id} size={{ xs: 6, md: 3 }}>
                 <ProductCard produto={p} />
               </Grid>
             ))}
@@ -65,7 +65,7 @@ export default function HomePage() {
         </Container>
       </Box>
 
-      <Container maxWidth="lg" sx={{ py: 8 }}>
+      <Container maxWidth="lg" sx={{ py: { xs: 5, md: 8 } }}>
         <SectionHeading
           title={userId ? "Recomendados para você" : "Em alta agora"}
           subtitle={
@@ -74,9 +74,9 @@ export default function HomePage() {
               : "Entre na sua conta para ver recomendações personalizadas"
           }
         />
-        <Grid container spacing={2.5}>
+        <Grid container spacing={{ xs: 1.5, sm: 2.5 }}>
           {recomendados.map((p) => (
-            <Grid key={p.id} size={{ xs: 12, sm: 6, md: 3 }}>
+            <Grid key={p.id} size={{ xs: 6, md: 3 }}>
               <ProductCard produto={p} />
             </Grid>
           ))}

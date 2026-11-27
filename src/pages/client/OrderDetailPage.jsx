@@ -88,7 +88,7 @@ export default function OrderDetailPage() {
         ← Voltar aos pedidos
       </Button>
 
-      <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "flex-start", mb: 4 }}>
+      <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "flex-start", mb: 4, gap: 1.5, flexWrap: "wrap" }}>
         <Box>
           <Typography variant="h4">Pedido #{pedido.id}</Typography>
           <Typography variant="body2" color="text.secondary">
@@ -99,7 +99,7 @@ export default function OrderDetailPage() {
       </Stack>
 
       {pedido.status !== "cancelado" && (
-        <Stack direction="row" spacing={0} sx={{ mb: 5 }}>
+        <Stack direction="row" spacing={0.5} sx={{ mb: 5 }}>
           {LINHA_DO_TEMPO.map((s, i) => (
             <Box key={s} sx={{ flex: 1, textAlign: "center" }}>
               <Box
@@ -109,7 +109,11 @@ export default function OrderDetailPage() {
                   mb: 1,
                 }}
               />
-              <Typography variant="caption" color={i <= passoAtual ? "text.primary" : "text.secondary"}>
+              <Typography
+                variant="caption"
+                color={i <= passoAtual ? "text.primary" : "text.secondary"}
+                sx={{ fontSize: { xs: 10.5, sm: 12 }, lineHeight: 1.2, display: "block" }}
+              >
                 {STATUS_LABEL[s]}
               </Typography>
             </Box>
@@ -123,7 +127,7 @@ export default function OrderDetailPage() {
         </Typography>
       )}
 
-      <Grid container spacing={6}>
+      <Grid container spacing={{ xs: 4, md: 6 }}>
         <Grid size={{ xs: 12, md: 7 }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
             Itens
@@ -134,7 +138,7 @@ export default function OrderDetailPage() {
                 pedido.status === "entregue" && usuario && !jaAvaliou(usuario.id, item.produtoId, pedido.id);
               return (
                 <Stack key={idx} spacing={0.5}>
-                  <Stack direction="row" sx={{ justifyContent: "space-between" }}>
+                  <Stack direction="row" sx={{ justifyContent: "space-between", gap: 1.5 }}>
                     <Typography
                       component={Link}
                       to={`/produto/${item.produtoId}`}
@@ -160,7 +164,7 @@ export default function OrderDetailPage() {
             })}
           </Stack>
 
-          <Stack direction="row" spacing={2} sx={{ mt: 4 }}>
+          <Stack direction="row" useFlexGap spacing={1} sx={{ mt: 4, flexWrap: "wrap" }}>
             <Button variant="outlined" onClick={repetirPedido}>
               Repetir pedido
             </Button>

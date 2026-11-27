@@ -61,13 +61,13 @@ export default function FavoritesPage() {
       ) : (
         <Grid container spacing={2.5}>
           {favoritos.map((produto) => (
-            <Grid key={produto.id} size={{ xs: 12, sm: 6, md: 3 }}>
+            <Grid key={produto.id} size={{ xs: 6, md: 3 }}>
               <Card sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
                 <CardActionArea component={Link} to={`/produto/${produto.id}`}>
                   <Box sx={{ aspectRatio: "4 / 3", overflow: "hidden", borderBottom: "1px solid", borderColor: "divider" }}>
                     <ProductThumb imagem={produto.imagem} subcategoria={produto.subcategoria} alt={produto.nome} />
                   </Box>
-                  <Box sx={{ p: 2 }}>
+                  <Box sx={{ p: { xs: 1.25, sm: 2 } }}>
                     <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>
                       {produto.nome}
                     </Typography>
@@ -75,7 +75,7 @@ export default function FavoritesPage() {
                     <Money value={precoBaseAtual(produto)} variant="h6" sx={{ mt: 1, fontWeight: 700 }} />
                   </Box>
                 </CardActionArea>
-                <Stack direction="row" spacing={1} sx={{ p: 2, pt: 0 }}>
+                <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ p: { xs: 1.25, sm: 2 }, pt: 0 }}>
                   <Button size="small" variant="contained" fullWidth onClick={() => irParaCarrinho(produto)}>
                     Ir para o carrinho
                   </Button>

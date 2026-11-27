@@ -21,7 +21,7 @@ export default function OrderSuccessPage() {
   }
 
   return (
-    <Container maxWidth="sm" sx={{ py: 10, textAlign: "center" }}>
+    <Container maxWidth="sm" sx={{ py: { xs: 6, md: 10 }, textAlign: "center" }}>
       <Typography variant="overline" color="secondary.main">
         Pedido confirmado
       </Typography>
@@ -55,7 +55,7 @@ export default function OrderSuccessPage() {
         </Stack>
       </Box>
 
-      <Stack direction="row" spacing={2} sx={{ justifyContent: "center" }}>
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={{ xs: 1.5, sm: 2 }} sx={{ justifyContent: "center" }}>
         <Button component={Link} to={`/pedidos/${pedido.id}`} variant="contained">
           Ver detalhes do pedido
         </Button>

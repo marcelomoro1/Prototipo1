@@ -29,7 +29,13 @@ export default function AccountPage() {
         Minha conta
       </Typography>
 
-      <Tabs value={aba} onChange={(_, v) => setAba(v)} sx={{ mb: 4, borderBottom: "1px solid", borderColor: "divider" }}>
+      <Tabs
+        value={aba}
+        onChange={(_, v) => setAba(v)}
+        variant="scrollable"
+        scrollButtons="auto"
+        allowScrollButtonsMobile
+        sx={{ mb: 4, borderBottom: "1px solid", borderColor: "divider" }}>
         <Tab label="Dados pessoais" />
         <Tab label="Senha" />
         <Tab label="Endereços" />
@@ -141,7 +147,7 @@ function Enderecos() {
     <Stack spacing={2}>
       {enderecos.map((e) => (
         <Paper key={e.id} variant="outlined" sx={{ p: 2 }}>
-          <Stack direction="row" sx={{ justifyContent: "space-between" }}>
+          <Stack direction={{ xs: "column", sm: "row" }} sx={{ justifyContent: "space-between", gap: 1 }}>
             <Box>
               <Typography variant="body2" sx={{ fontWeight: 600 }}>
                 {e.apelido} {e.principal && "· principal"}
@@ -150,7 +156,11 @@ function Enderecos() {
                 {e.logradouro}, {e.numero} — {e.bairro}, {e.cidade}/{e.uf} · CEP {e.cep}
               </Typography>
             </Box>
-            <Stack spacing={0.5} sx={{ alignItems: "flex-end" }}>
+            <Stack
+              direction={{ xs: "row", sm: "column" }}
+              spacing={0.5}
+              sx={{ alignItems: { xs: "center", sm: "flex-end" }, flexWrap: "wrap", ml: { xs: -1, sm: 0 } }}
+            >
               <Button size="small" onClick={() => abrirEdicao(e)}>
                 Editar
               </Button>
@@ -177,12 +187,12 @@ function Enderecos() {
               value={form.destinatario}
               onChange={(e) => setForm((f) => ({ ...f, destinatario: e.target.value }))}
             />
-            <Stack direction="row" spacing={2}>
-              <TextField label="CEP" required value={form.cep} onChange={(e) => setForm((f) => ({ ...f, cep: e.target.value }))} sx={{ width: 160 }} />
+            <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+              <TextField label="CEP" required value={form.cep} onChange={(e) => setForm((f) => ({ ...f, cep: e.target.value }))} sx={{ width: { xs: "100%", sm: 160 }, flexShrink: 0 }} />
               <TextField label="Cidade" required fullWidth value={form.cidade} onChange={(e) => setForm((f) => ({ ...f, cidade: e.target.value }))} />
-              <TextField label="UF" required value={form.uf} onChange={(e) => setForm((f) => ({ ...f, uf: e.target.value }))} sx={{ width: 90 }} />
+              <TextField label="UF" required value={form.uf} onChange={(e) => setForm((f) => ({ ...f, uf: e.target.value }))} sx={{ width: { xs: "100%", sm: 90 }, flexShrink: 0 }} />
             </Stack>
-            <Stack direction="row" spacing={2}>
+            <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
               <TextField
                 label="Logradouro"
                 required
@@ -190,7 +200,7 @@ function Enderecos() {
                 value={form.logradouro}
                 onChange={(e) => setForm((f) => ({ ...f, logradouro: e.target.value }))}
               />
-              <TextField label="Número" required value={form.numero} onChange={(e) => setForm((f) => ({ ...f, numero: e.target.value }))} sx={{ width: 120 }} />
+              <TextField label="Número" required value={form.numero} onChange={(e) => setForm((f) => ({ ...f, numero: e.target.value }))} sx={{ width: { xs: "100%", sm: 120 }, flexShrink: 0 }} />
             </Stack>
             <TextField label="Bairro" required value={form.bairro} onChange={(e) => setForm((f) => ({ ...f, bairro: e.target.value }))} />
             <Stack direction="row" spacing={2}>

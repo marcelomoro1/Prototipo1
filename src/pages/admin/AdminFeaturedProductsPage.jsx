@@ -47,11 +47,11 @@ export default function AdminFeaturedProductsPage() {
         </Typography>
       </Box>
 
-      <Paper variant="outlined" sx={{ p: 2.5 }}>
+      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }}>
         <Typography variant="subtitle2" sx={{ mb: 1.5 }}>
           Adicionar produto à lista
         </Typography>
-        <Stack direction="row" spacing={2}>
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={{ xs: 1.5, sm: 2 }}>
           <Autocomplete
             fullWidth
             size="small"
@@ -63,7 +63,12 @@ export default function AdminFeaturedProductsPage() {
             renderInput={(params) => <TextField {...params} label="Buscar produto ativo" />}
             noOptionsText="Nenhum produto disponível"
           />
-          <Button variant="contained" disabled={!selecionado} onClick={() => adicionar(selecionado)}>
+          <Button
+            variant="contained"
+            disabled={!selecionado}
+            onClick={() => adicionar(selecionado)}
+            sx={{ flexShrink: 0, alignSelf: { xs: "stretch", sm: "center" } }}
+          >
             Adicionar
           </Button>
         </Stack>
@@ -86,23 +91,39 @@ export default function AdminFeaturedProductsPage() {
               <ListItem key={p.id} disablePadding>
                 <Paper
                   variant="outlined"
-                  sx={{ p: 1.5, width: "100%", display: "flex", alignItems: "center", gap: 2 }}
+                  sx={{ p: 1.5, width: "100%", display: "flex", alignItems: "center", gap: { xs: 1.5, sm: 2 }, flexWrap: { xs: "wrap", sm: "nowrap" } }}
                 >
                   <Box sx={{ width: 48, height: 48, border: "1px solid", borderColor: "divider", overflow: "hidden", flexShrink: 0 }}>
                     <ProductThumb imagem={p.imagem} subcategoria={p.subcategoria} alt={p.nome} />
                   </Box>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography component={Link} to={`/admin/produtos/${p.id}/editar`} variant="body2" sx={{ fontWeight: 600 }}>
+                    <Typography
+                      component={Link}
+                      to={`/admin/produtos/${p.id}/editar`}
+                      variant="body2"
+                      sx={{ fontWeight: 600, display: "block", lineHeight: 1.35 }}
+                    >
                       {p.nome}
                     </Typography>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
                       {p.subcategoria}
                     </Typography>
                   </Box>
-                  <Money value={precoMinimo(p)} variant="body2" sx={{ fontWeight: 600 }} />
-                  <Button size="small" color="error" onClick={() => remover(p)}>
-                    Remover
-                  </Button>
+                  <Stack
+                    direction="row"
+                    sx={{
+                      alignItems: "center",
+                      gap: 1.5,
+                      width: { xs: "100%", sm: "auto" },
+                      justifyContent: { xs: "space-between", sm: "flex-end" },
+                      pl: { xs: "60px", sm: 0 },
+                    }}
+                  >
+                    <Money value={precoMinimo(p)} variant="body2" sx={{ fontWeight: 600 }} />
+                    <Button size="small" color="error" onClick={() => remover(p)}>
+                      Remover
+                    </Button>
+                  </Stack>
                 </Paper>
               </ListItem>
             ))}

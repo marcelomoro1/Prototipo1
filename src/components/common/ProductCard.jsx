@@ -20,13 +20,13 @@ export default function ProductCard({ produto }) {
           <ProductThumb imagem={produto.imagem} subcategoria={produto.subcategoria} alt={produto.nome} />
         </Box>
 
-        <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 0.75, flex: 1 }}>
-          <Stack direction="row" spacing={0.75} sx={{ minHeight: 24 }}>
+        <Box sx={{ p: { xs: 1.25, sm: 2 }, display: "flex", flexDirection: "column", gap: 0.75, flex: 1 }}>
+          <Stack direction="row" useFlexGap spacing={0.75} sx={{ minHeight: 24, flexWrap: "wrap" }}>
             {produto.maisVendido && <Chip size="small" label="Mais vendido" variant="outlined" />}
             {temPromo && <Chip size="small" label="Oferta" color="secondary" variant="outlined" />}
           </Stack>
 
-          <Typography variant="subtitle2" sx={{ fontWeight: 600, lineHeight: 1.3 }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 600, lineHeight: 1.3, fontSize: { xs: 13, sm: 14 } }}>
             {produto.nome}
           </Typography>
 
@@ -42,7 +42,7 @@ export default function ProductCard({ produto }) {
                 {produto.precoBase.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
               </Typography>
             )}
-            <Money value={preco} variant="h6" sx={{ fontFamily: "inherit", fontWeight: 700 }} />
+            <Money value={preco} variant="h6" sx={{ fontFamily: "inherit", fontWeight: 700, fontSize: { xs: 16, sm: 20 } }} />
             {produto.variantes?.length > 0 && (
               <Typography variant="caption" color="text.secondary">
                 a partir de

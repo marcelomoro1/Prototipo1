@@ -84,15 +84,15 @@ export default function CartPage() {
         Carrinho
       </Typography>
 
-      <Grid container spacing={6}>
+      <Grid container spacing={{ xs: 4, md: 6 }}>
         <Grid size={{ xs: 12, md: 8 }}>
           <Stack divider={<Divider />} spacing={3}>
             {itens.map((item) => (
-              <Stack key={item.id} direction="row" spacing={2}>
+              <Stack key={item.id} direction="row" spacing={{ xs: 1.5, sm: 2 }}>
                 <Box
                   sx={{
-                    width: 96,
-                    height: 96,
+                    width: { xs: 72, sm: 96 },
+                    height: { xs: 72, sm: 96 },
                     border: "1px solid",
                     borderColor: "divider",
                     flexShrink: 0,
@@ -106,7 +106,7 @@ export default function CartPage() {
                   />
                 </Box>
 
-                <Box sx={{ flex: 1 }}>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography
                     component={Link}
                     to={`/produto/${item.produtoId}`}
@@ -141,14 +141,18 @@ export default function CartPage() {
                   </Stack>
                 </Box>
 
-                <Money value={item.precoUnitario * item.quantidade} variant="subtitle1" sx={{ fontWeight: 700 }} />
+                <Money
+                  value={item.precoUnitario * item.quantidade}
+                  variant="subtitle1"
+                  sx={{ fontWeight: 700, whiteSpace: "nowrap", fontSize: { xs: 14, sm: 16 } }}
+                />
               </Stack>
             ))}
           </Stack>
         </Grid>
 
         <Grid size={{ xs: 12, md: 4 }}>
-          <Box sx={{ border: "1px solid", borderColor: "divider", p: 3 }}>
+          <Box sx={{ border: "1px solid", borderColor: "divider", p: { xs: 2, sm: 3 } }}>
             <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
               Resumo do pedido
             </Typography>

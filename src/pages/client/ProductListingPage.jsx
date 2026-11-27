@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
 import { useParams, useSearchParams } from "react-router-dom";
 import {
   Container,
@@ -24,6 +25,7 @@ const PRECO_MAX = 400;
 export default function ProductListingPage() {
   const { slug } = useParams();
   const [params, setParams] = useSearchParams();
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   const produtos = useProductsStore((s) => s.produtos);
   const categorias = useCategoriesStore((s) => s.categorias);
 
@@ -73,7 +75,7 @@ export default function ProductListingPage() {
   const nomeCategoriaAtual = slug ? categorias.find((c) => c.slug === slug)?.nome : null;
 
   return (
-    <Container maxWidth="lg" sx={{ py: 6 }}>
+    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
       <Typography variant="h4" sx={{ mb: 0.5 }}>
         {sub || nomeCategoriaAtual || (q ? `Resultados para “${q}”` : "Catálogo completo")}
       </Typography>
@@ -92,9 +94,19 @@ export default function ProductListingPage() {
         )}
       </Typography>
 
-      <Grid container spacing={5}>
+      <Grid container spacing={{ xs: 3, md: 5 }}>
         <Grid size={{ xs: 12, md: 3 }}>
-          <Stack spacing={4}>
+          {/* No celular os filtros ficam recolhidos atrás de um botão para os produtos aparecerem logo */}
+          <Button
+            variant="outlined"
+            fullWidth
+            startIcon={<SlidersHorizontal size={16} />}
+            onClick={() => setFiltrosAbertos((v) => !v)}
+            sx={{ display: { xs: "flex", md: "none" }, mb: filtrosAbertos ? 3 : 0 }}
+          >
+            {filtrosAbertos ? "Ocultar filtros" : "Filtrar e ordenar"}
+          </Button>
+          <Stack spacing={4} sx={{ display: { xs: filtrosAbertos ? "flex" : "none", md: "flex" } }}>
             <Box>
               <Typography variant="overline" color="text.secondary">
                 Ordenar por
@@ -183,9 +195,9 @@ export default function ProductListingPage() {
 
         <Grid size={{ xs: 12, md: 9 }}>
           {listaBase.length ? (
-            <Grid container spacing={2.5}>
+            <Grid container spacing={{ xs: 1.5, sm: 2.5 }}>
               {listaBase.map((p) => (
-                <Grid key={p.id} size={{ xs: 12, sm: 6, lg: 4 }}>
+                <Grid key={p.id} size={{ xs: 6, lg: 4 }}>
                   <ProductCard produto={p} />
                 </Grid>
               ))}

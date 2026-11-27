@@ -13,6 +13,8 @@ import {
   TableBody,
   Chip,
   Switch,
+  Paper,
+  FormControlLabel,
 } from "@mui/material";
 import Money from "../../components/common/Money.jsx";
 import ProductThumb from "../../components/common/ProductThumb.jsx";
@@ -30,7 +32,7 @@ export default function AdminProductsPage() {
 
   return (
     <Stack spacing={3}>
-      <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
+      <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", gap: 2, flexWrap: "wrap" }}>
         <Box>
           <Typography variant="h4">Produtos</Typography>
           <Typography variant="body2" color="text.secondary">
@@ -47,10 +49,71 @@ export default function AdminProductsPage() {
         size="small"
         value={busca}
         onChange={(e) => setBusca(e.target.value)}
-        sx={{ maxWidth: 360 }}
+        sx={{ maxWidth: { md: 360 } }}
+        fullWidth
       />
 
-      <Table size="small">
+      {/* Celular e tablet: um card por produto (a tabela não cabe na tela) */}
+      <Stack spacing={1.5} sx={{ display: { xs: "flex", md: "none" } }}>
+        {lista.map((p) => (
+          <Paper key={p.id} variant="outlined" sx={{ p: 1.5 }}>
+            <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-start" }}>
+              <Box
+                component={Link}
+                to={`/admin/produtos/${p.id}/editar`}
+                sx={{ width: 64, height: 64, border: "1px solid", borderColor: "divider", overflow: "hidden", flexShrink: 0 }}
+              >
+                <ProductThumb imagem={p.imagem} subcategoria={p.subcategoria} alt={p.nome} />
+              </Box>
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography
+                  component={Link}
+                  to={`/admin/produtos/${p.id}/editar`}
+                  variant="body2"
+                  sx={{ fontWeight: 600, display: "block", lineHeight: 1.35 }}
+                >
+                  {p.nome}
+                </Typography>
+                <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                  {p.subcategoria}
+                </Typography>
+                <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", mt: 0.5, flexWrap: "wrap" }}>
+                  <Money value={precoMinimo(p)} variant="body2" sx={{ fontWeight: 700 }} />
+                  <Typography variant="caption" color={p.estoque === 0 ? "error.main" : "text.secondary"}>
+                    Estoque: {p.estoque}
+                  </Typography>
+                  {p.destaque && <Chip size="small" label="Principal" color="primary" variant="outlined" />}
+                </Stack>
+              </Box>
+            </Stack>
+            <Stack
+              direction="row"
+              sx={{ justifyContent: "space-between", alignItems: "center", mt: 1, pt: 1, borderTop: "1px solid", borderColor: "divider" }}
+            >
+              <FormControlLabel
+                control={<Switch size="small" checked={p.ativo} onChange={() => alternarAtivo(p.id)} />}
+                label={
+                  <Typography variant="caption" color={p.ativo ? "success.main" : "text.secondary"} sx={{ fontWeight: 600 }}>
+                    {p.ativo ? "Ativo na loja" : "Inativo"}
+                  </Typography>
+                }
+                sx={{ ml: 0 }}
+              />
+              <Button size="small" variant="outlined" component={Link} to={`/admin/produtos/${p.id}/editar`}>
+                Editar
+              </Button>
+            </Stack>
+          </Paper>
+        ))}
+        {lista.length === 0 && (
+          <Typography variant="body2" color="text.secondary">
+            Nenhum produto encontrado.
+          </Typography>
+        )}
+      </Stack>
+
+      {/* Computador: tabela completa */}
+      <Table size="small" sx={{ display: { xs: "none", md: "table" } }}>
         <TableHead>
           <TableRow>
             <TableCell sx={{ width: 56 }} />

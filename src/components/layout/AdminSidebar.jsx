@@ -6,23 +6,35 @@ const links = [
   { to: "/admin/produtos-principais", label: "Produtos Principais" },
 ];
 
+// No computador: menu lateral. No celular/tablet: vira uma faixa de abas horizontal no topo.
 export default function AdminSidebar() {
   return (
     <Box
       component="nav"
       sx={{
-        width: 220,
+        width: { xs: "auto", md: 220 },
         flexShrink: 0,
-        borderRight: "1px solid",
+        borderRight: { xs: 0, md: "1px solid" },
+        borderBottom: { xs: "1px solid", md: 0 },
         borderColor: "divider",
-        py: 4,
-        pr: 3,
+        py: { xs: 0, md: 4 },
+        pr: { xs: 0, md: 3 },
+        mx: { xs: -2, sm: -3, md: 0 },
+        px: { xs: 2, sm: 3, md: 0 },
       }}
     >
-      <Typography variant="overline" color="text.secondary" sx={{ display: "block", mb: 2 }}>
+      <Typography
+        variant="overline"
+        color="text.secondary"
+        sx={{ display: { xs: "none", md: "block" }, mb: 2 }}
+      >
         Administração
       </Typography>
-      <Stack spacing={0.5}>
+      <Stack
+        direction={{ xs: "row", md: "column" }}
+        spacing={{ xs: 0, md: 0.5 }}
+        sx={{ overflowX: "auto", scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } }}
+      >
         {links.map((l) => (
           <Typography
             key={l.to}
@@ -32,14 +44,16 @@ export default function AdminSidebar() {
             sx={{
               fontSize: 14,
               fontWeight: 600,
+              whiteSpace: "nowrap",
               color: "text.secondary",
-              py: 1,
+              py: { xs: 1.5, md: 1 },
               px: 1.5,
-              borderLeft: "2px solid transparent",
+              borderLeft: { xs: 0, md: "2px solid transparent" },
+              borderBottom: { xs: "2px solid transparent", md: 0 },
               "&.active": {
-                color: "primary.main",
-                borderColor: "primary.main",
-                bgcolor: "background.default",
+                color: "brand.dark",
+                borderColor: "brand.main",
+                bgcolor: { xs: "transparent", md: "background.default" },
               },
             }}
           >
@@ -51,7 +65,7 @@ export default function AdminSidebar() {
       <Typography
         component={NavLink}
         to="/"
-        sx={{ fontSize: 13, color: "text.secondary", display: "block", mt: 4, px: 1.5 }}
+        sx={{ fontSize: 13, color: "text.secondary", display: { xs: "none", md: "block" }, mt: 4, px: 1.5 }}
       >
         Voltar à loja
       </Typography>

@@ -131,7 +131,7 @@ export default function ProductDetailPage() {
         {produto.nome}
       </Typography>
 
-      <Grid container spacing={6}>
+      <Grid container spacing={{ xs: 3, md: 6 }}>
         <Grid size={{ xs: 12, md: 6 }}>
           <Box
             sx={{
@@ -145,7 +145,7 @@ export default function ProductDetailPage() {
             <ProductThumb imagem={galeria[indiceImagem]} subcategoria={produto.subcategoria} alt={produto.nome} />
           </Box>
           {galeria.length > 1 && (
-            <Stack direction="row" spacing={1}>
+            <Stack direction="row" spacing={1} sx={{ overflowX: "auto", pb: 0.5 }}>
               {galeria.map((src, idx) => (
                 <Box
                   key={idx}
@@ -208,6 +208,7 @@ export default function ProductDetailPage() {
                 value={selecao[grupo.chave]}
                 onChange={(_, v) => alterarSelecao(grupo.chave, v)}
                 size="small"
+                sx={{ flexWrap: "wrap" }}
               >
                 {grupo.opcoes.map((o) => (
                   <ToggleButton key={o.valor} value={o.valor} sx={{ textTransform: "none", px: 2 }}>
@@ -249,7 +250,7 @@ export default function ProductDetailPage() {
             </Typography>
           </Stack>
 
-          <Stack direction="row" spacing={2}>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={{ xs: 1.5, sm: 2 }}>
             <Button
               variant="contained"
               size="large"
@@ -279,7 +280,7 @@ export default function ProductDetailPage() {
         </Grid>
       </Grid>
 
-      <Divider sx={{ my: 8 }} />
+      <Divider sx={{ my: { xs: 5, md: 8 } }} />
 
       <Box sx={{ maxWidth: 720 }}>
         <Typography variant="h5" sx={{ mb: 3 }}>
@@ -319,13 +320,13 @@ export default function ProductDetailPage() {
 
       {relacionados.length > 0 && (
         <>
-          <Divider sx={{ my: 8 }} />
+          <Divider sx={{ my: { xs: 5, md: 8 } }} />
           <Typography variant="h5" sx={{ mb: 3 }}>
             Você também pode gostar
           </Typography>
-          <Grid container spacing={2.5}>
+          <Grid container spacing={{ xs: 1.5, sm: 2.5 }}>
             {relacionados.map((p) => (
-              <Grid key={p.id} size={{ xs: 12, sm: 6, md: 3 }}>
+              <Grid key={p.id} size={{ xs: 6, md: 3 }}>
                 <ProductCard produto={p} />
               </Grid>
             ))}

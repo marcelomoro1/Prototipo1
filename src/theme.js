@@ -1,4 +1,4 @@
-import { createTheme } from "@mui/material/styles";
+import { createTheme, responsiveFontSizes } from "@mui/material/styles";
 
 // Paleta minimalista inspirada na identidade da marca (couro, erva-mate, papel),
 // tratada de forma neutra e contemporânea — sem gradientes, sem sombras pesadas.
@@ -39,7 +39,8 @@ const palette = {
   error: { main: "#A33B2B" },
 };
 
-const theme = createTheme({
+// responsiveFontSizes reduz os títulos em telas pequenas (celular) automaticamente.
+const theme = responsiveFontSizes(createTheme({
   palette,
   shape: { borderRadius: 2 },
   typography: {
@@ -89,6 +90,6 @@ const theme = createTheme({
       styleOverrides: { root: { borderColor: "#E6DFD3" } },
     },
   },
-});
+}));
 
 export default theme;

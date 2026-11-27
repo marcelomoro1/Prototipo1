@@ -184,14 +184,17 @@ export default function AdminProductFormPage() {
 
   return (
     <Box component="form" onSubmit={handleSubmit}>
+      <Button size="small" onClick={() => navigate("/admin/produtos")} sx={{ mb: 1, px: 0 }}>
+        ← Voltar aos produtos
+      </Button>
       <Typography variant="h4" sx={{ mb: 3 }}>
         {editando ? "Editar produto" : "Novo produto"}
       </Typography>
 
-      <Grid container spacing={4}>
+      <Grid container spacing={{ xs: 3, md: 4 }}>
         <Grid size={{ xs: 12, md: 7 }}>
           <Stack spacing={2}>
-            <Stack direction="row" spacing={2}>
+            <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
               <TextField
                 label="Código do produto (SKU)"
                 sx={{ flex: 1 }}
@@ -201,7 +204,7 @@ export default function AdminProductFormPage() {
               />
               <TextField label="Nome" required sx={{ flex: 2 }} {...campo("nome")} />
             </Stack>
-            <Stack direction="row" spacing={2}>
+            <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
               <TextField label="Categoria" select required sx={{ flex: 1 }} {...campo("categoria")}>
                 {categorias.map((c) => (
                   <MenuItem key={c.slug} value={c.slug}>
@@ -215,18 +218,18 @@ export default function AdminProductFormPage() {
             <TextField label="Descrição curta" required {...campo("descricaoCurta")} />
             <TextField label="Descrição completa" required multiline minRows={3} {...campo("descricaoCompleta")} />
 
-            <Stack direction="row" spacing={2}>
+            <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
               <TextField label="Preço base (R$)" type="number" required sx={{ flex: 1 }} {...campo("precoBase")} />
               <TextField label="Preço promocional (R$)" type="number" sx={{ flex: 1 }} {...campo("precoPromocional")} />
               <TextField label="Estoque" type="number" required sx={{ flex: 1 }} {...campo("estoque")} />
             </Stack>
 
-            <Stack direction="row" spacing={2}>
+            <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
               <TextField label="Peso (g)" type="number" sx={{ flex: 1 }} {...campo("peso")} />
               <TextField label="Quantidade (itens no kit)" type="number" sx={{ flex: 1 }} {...campo("quantidade")} />
             </Stack>
 
-            <Paper variant="outlined" sx={{ p: 2.5 }}>
+            <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }}>
               <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 2 }}>
                 <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                   Fotos do produto
@@ -251,7 +254,7 @@ export default function AdminProductFormPage() {
               ) : (
                 <Grid container spacing={1.5}>
                   {form.imagens.map((src, idx) => (
-                    <Grid key={idx} size={4}>
+                    <Grid key={idx} size={{ xs: 6, sm: 4 }}>
                       <Box
                         sx={{
                           position: "relative",
@@ -269,6 +272,7 @@ export default function AdminProductFormPage() {
                         />
                         <IconButton
                           size="small"
+                          aria-label="Remover foto"
                           onClick={() => removerFoto(idx)}
                           sx={{
                             position: "absolute",
@@ -310,7 +314,7 @@ export default function AdminProductFormPage() {
         </Grid>
 
         <Grid size={{ xs: 12, md: 5 }}>
-          <Paper variant="outlined" sx={{ p: 2.5 }}>
+          <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }}>
             <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
               Cores
             </Typography>
@@ -346,13 +350,13 @@ export default function AdminProductFormPage() {
                   />
                   <TextField
                     size="small"
-                    label="Adicional (R$)"
+                    label="+ R$"
                     type="number"
-                    sx={{ width: 130 }}
+                    sx={{ width: { xs: 96, sm: 130 }, flexShrink: 0 }}
                     value={o.precoAdicional}
                     onChange={(e) => atualizarCorExtra(idx, { precoAdicional: Number(e.target.value) })}
                   />
-                  <IconButton size="small" onClick={() => removerCorExtra(idx)}>
+                  <IconButton size="small" aria-label="Remover cor" onClick={() => removerCorExtra(idx)}>
                     ×
                   </IconButton>
                 </Stack>
@@ -367,10 +371,10 @@ export default function AdminProductFormPage() {
         </Grid>
       </Grid>
 
-      <Divider sx={{ my: 4 }} />
+      <Divider sx={{ my: { xs: 3, md: 4 } }} />
 
-      <Stack direction="row" spacing={2}>
-        <Button type="submit" variant="contained" size="large">
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={{ xs: 1, sm: 2 }}>
+        <Button type="submit" variant="contained" size="large" sx={{ width: { xs: "100%", sm: "auto" } }}>
           {editando ? "Salvar alterações" : "Cadastrar produto"}
         </Button>
         <Button size="large" onClick={() => navigate("/admin/produtos")}>
