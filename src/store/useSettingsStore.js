@@ -8,8 +8,9 @@ export const useSettingsStore = create(
         nome: "Artes e Sabores das Gurias",
         slogan: "Peças que transformam seu chimarrão em algo único",
         cidade: "Santa Maria - RS",
-        whatsapp: "(55) 99999-0000",
+        whatsapp: "(55) 99196-5635",
         instagram: "@artesesaboresdasgurias",
+        instagramUrl: "https://www.instagram.com/artesesaboresdasgurias/",
         email: "contato@artesesabores.com.br",
         politicaTrocas:
           "Trocas e devoluções em até 7 dias corridos após o recebimento, conforme o Código de Defesa do Consumidor.",
@@ -17,6 +18,8 @@ export const useSettingsStore = create(
 
       atualizarLoja: (dados) => set((s) => ({ loja: { ...s.loja, ...dados } })),
     }),
-    { name: "as-configuracoes-v2" }
+    // v3: troca do WhatsApp provisório pelo número real da loja — a chave nova evita que
+    // navegadores que já abriram o protótipo continuem com o número antigo salvo.
+    { name: "as-configuracoes-v3" }
   )
 );

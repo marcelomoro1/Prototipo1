@@ -12,6 +12,8 @@ export const useProductsStore = create(
 
       listarAtivos: () => get().produtos.filter((p) => p.ativo),
 
+      listarPrincipais: () => get().produtos.filter((p) => p.ativo && p.destaque),
+
       buscarPorId: (id) => get().produtos.find((p) => p.id === id),
 
       criar: (dados) => {
@@ -20,6 +22,8 @@ export const useProductsStore = create(
           ativo: true,
           variantes: [],
           personalizacao: null,
+          imagens: [],
+          imagem: null,
           avaliacaoMedia: 0,
           numeroAvaliacoes: 0,
           destaque: false,
@@ -40,6 +44,12 @@ export const useProductsStore = create(
       alternarAtivo: (id) => {
         set((s) => ({
           produtos: s.produtos.map((p) => (p.id === id ? { ...p, ativo: !p.ativo } : p)),
+        }));
+      },
+
+      alternarPrincipal: (id) => {
+        set((s) => ({
+          produtos: s.produtos.map((p) => (p.id === id ? { ...p, destaque: !p.destaque } : p)),
         }));
       },
 

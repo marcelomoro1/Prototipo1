@@ -2,11 +2,8 @@ import { NavLink } from "react-router-dom";
 import { Box, Stack, Typography } from "@mui/material";
 
 const links = [
-  { to: "/admin", label: "Dashboard", end: true },
   { to: "/admin/produtos", label: "Produtos" },
-  { to: "/admin/pedidos", label: "Pedidos" },
-  { to: "/admin/avaliacoes", label: "Avaliações" },
-  { to: "/admin/configuracoes", label: "Configurações" },
+  { to: "/admin/produtos-principais", label: "Produtos Principais" },
 ];
 
 export default function AdminSidebar() {

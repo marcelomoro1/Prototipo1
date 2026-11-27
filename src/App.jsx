@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 import ScrollToTop from "./components/common/ScrollToTop.jsx";
 import ClientLayout from "./components/layout/ClientLayout.jsx";
@@ -14,19 +14,14 @@ import ProductListingPage from "./pages/client/ProductListingPage.jsx";
 import ProductDetailPage from "./pages/client/ProductDetailPage.jsx";
 import FavoritesPage from "./pages/client/FavoritesPage.jsx";
 import CartPage from "./pages/client/CartPage.jsx";
-import CheckoutPage from "./pages/client/CheckoutPage.jsx";
 import OrderSuccessPage from "./pages/client/OrderSuccessPage.jsx";
 import AccountPage from "./pages/client/AccountPage.jsx";
 import OrdersPage from "./pages/client/OrdersPage.jsx";
 import OrderDetailPage from "./pages/client/OrderDetailPage.jsx";
 
-import AdminDashboardPage from "./pages/admin/AdminDashboardPage.jsx";
 import AdminProductsPage from "./pages/admin/AdminProductsPage.jsx";
+import AdminFeaturedProductsPage from "./pages/admin/AdminFeaturedProductsPage.jsx";
 import AdminProductFormPage from "./pages/admin/AdminProductFormPage.jsx";
-import AdminOrdersPage from "./pages/admin/AdminOrdersPage.jsx";
-import AdminOrderDetailPage from "./pages/admin/AdminOrderDetailPage.jsx";
-import AdminReviewsPage from "./pages/admin/AdminReviewsPage.jsx";
-import AdminSettingsPage from "./pages/admin/AdminSettingsPage.jsx";
 
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 
@@ -48,7 +43,6 @@ export default function App() {
 
           <Route element={<RequireAuth />}>
             <Route path="/favoritos" element={<FavoritesPage />} />
-            <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/conta" element={<AccountPage />} />
             <Route path="/pedidos" element={<OrdersPage />} />
             <Route path="/pedidos/:id" element={<OrderDetailPage />} />
@@ -57,14 +51,11 @@ export default function App() {
 
         <Route element={<RequireAdmin />}>
           <Route element={<AdminLayout />}>
-            <Route path="/admin" element={<AdminDashboardPage />} />
+            <Route path="/admin" element={<Navigate to="/admin/produtos" replace />} />
             <Route path="/admin/produtos" element={<AdminProductsPage />} />
             <Route path="/admin/produtos/novo" element={<AdminProductFormPage />} />
             <Route path="/admin/produtos/:id/editar" element={<AdminProductFormPage />} />
-            <Route path="/admin/pedidos" element={<AdminOrdersPage />} />
-            <Route path="/admin/pedidos/:id" element={<AdminOrderDetailPage />} />
-            <Route path="/admin/avaliacoes" element={<AdminReviewsPage />} />
-            <Route path="/admin/configuracoes" element={<AdminSettingsPage />} />
+            <Route path="/admin/produtos-principais" element={<AdminFeaturedProductsPage />} />
           </Route>
         </Route>
 

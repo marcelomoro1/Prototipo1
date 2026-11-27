@@ -22,6 +22,7 @@ import { useCartStore } from "../../store/useCartStore.js";
 import { useCartDrawerStore } from "../../store/useCartDrawerStore.js";
 import { useSettingsStore } from "../../store/useSettingsStore.js";
 import { linkWhatsapp } from "../../utils/whatsapp.js";
+import { LOGOS } from "../../data/brand.js";
 
 const navLinkSx = {
   fontSize: 13,
@@ -31,8 +32,8 @@ const navLinkSx = {
   py: 0.5,
   borderBottom: "1px solid transparent",
   transition: "color 0.15s ease, border-color 0.15s ease",
-  "&:hover": { color: "primary.main", borderColor: "primary.main" },
-  "&.active": { color: "primary.main", borderColor: "primary.main" },
+  "&:hover": { color: "brand.dark", borderColor: "brand.main" },
+  "&.active": { color: "brand.dark", borderColor: "brand.main" },
 };
 
 export default function Header() {
@@ -76,12 +77,29 @@ export default function Header() {
 
   return (
     <Box component="header" sx={{ borderBottom: "1px solid", borderColor: "divider", bgcolor: "background.paper" }}>
-      <Box sx={{ borderBottom: "1px solid", borderColor: "divider" }}>
+      <Box sx={{ bgcolor: "brand.ink", color: "rgba(255,255,255,0.82)" }}>
         <Container maxWidth="lg">
-          <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", py: 0.75, fontSize: 12, color: "text.secondary" }}>
-            <span>Santa Maria · RS — enviamos para todo o Brasil</span>
+          <Stack
+            direction="row"
+            sx={{
+              justifyContent: { xs: "center", sm: "space-between" },
+              alignItems: "center",
+              py: 0.75,
+              fontSize: 12,
+              gap: 1.5,
+            }}
+          >
+            <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+              Santa Maria · RS — enviamos para todo o Brasil
+            </Box>
             <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
-              <span>Cupom CHIMA10 · 10% na primeira compra</span>
+              <span>
+                Cupom{" "}
+                <Box component="strong" sx={{ color: "brand.gold", letterSpacing: 0.5 }}>
+                  CHIMA10
+                </Box>{" "}
+                · 10% na primeira compra
+              </span>
               <Box
                 component="a"
                 href={linkWhatsapp(whatsapp)}
@@ -91,7 +109,7 @@ export default function Header() {
                 sx={{
                   display: "flex",
                   alignItems: "center",
-                  color: "text.secondary",
+                  color: "inherit",
                   lineHeight: 0,
                   "&:hover": { color: "#25D366" },
                 }}
@@ -104,30 +122,60 @@ export default function Header() {
       </Box>
 
       <Container maxWidth="lg">
-        <Stack direction="row" spacing={4} sx={{ alignItems: "center", py: 2 }}>
-          <Box component={Link} to="/" sx={{ display: "block", whiteSpace: "nowrap", lineHeight: 1 }}>
-            <Typography variant="h6" sx={{ fontWeight: 600, letterSpacing: 0.5 }}>
-              Artes e Sabores
-            </Typography>
-            <Typography
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: { xs: "wrap", md: "nowrap" },
+            alignItems: "center",
+            columnGap: { xs: 1.5, md: 4 },
+            rowGap: 1.5,
+            py: { xs: 1.5, md: 2 },
+          }}
+        >
+          <Box
+            component={Link}
+            to="/"
+            aria-label="Artes e Sabores das Gurias — página inicial"
+            sx={{ display: "flex", alignItems: "center", gap: 1.25, whiteSpace: "nowrap", lineHeight: 1, order: 1 }}
+          >
+            <Box
+              component="img"
+              src={LOGOS.emblema}
+              alt=""
               sx={{
-                fontFamily: '"Petit Formal Script", "Fraunces", cursive',
-                fontSize: 22,
-                lineHeight: 1,
-                color: "#B5677A",
-                textAlign: "right",
-                mt: "-2px",
+                width: { xs: 46, md: 60 },
+                height: { xs: 46, md: 60 },
+                borderRadius: "50%",
+                display: "block",
+                flexShrink: 0,
+                boxShadow: "0 0 0 2px #FFFFFF, 0 0 0 3px #F1C77B",
               }}
-            >
-              das Gurias
-            </Typography>
+            />
+            <Box>
+              <Typography variant="h6" sx={{ fontWeight: 600, letterSpacing: 0.5, fontSize: { xs: 16, md: 20 } }}>
+                Artes e Sabores
+              </Typography>
+              <Typography
+                sx={{
+                  fontFamily: '"Petit Formal Script", "Fraunces", cursive',
+                  fontSize: { xs: 17, md: 22 },
+                  lineHeight: 1,
+                  color: "brand.dark",
+                  textAlign: "right",
+                  mt: "-2px",
+                }}
+              >
+                das Gurias
+              </Typography>
+            </Box>
           </Box>
 
           <Box
             component="form"
             onSubmit={submeterBusca}
             sx={{
-              flex: 1,
+              order: { xs: 3, md: 2 },
+              flex: { xs: "1 1 100%", md: 1 },
               display: "flex",
               alignItems: "center",
               border: "1px solid",
@@ -135,12 +183,15 @@ export default function Header() {
               px: 1.5,
               py: 0.5,
               minWidth: 160,
+              transition: "border-color 0.15s ease",
+              "&:focus-within": { borderColor: "brand.main" },
             }}
           >
             <InputBase
               placeholder="Buscar cuias, bombas, térmicas…"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
+              inputProps={{ "aria-label": "Buscar produtos" }}
               sx={{ flex: 1, fontSize: 14 }}
             />
             <Button type="submit" size="small" sx={{ minWidth: "auto", px: 1.5 }}>
@@ -148,7 +199,11 @@ export default function Header() {
             </Button>
           </Box>
 
-          <Stack direction="row" spacing={0.5} sx={{ alignItems: "center", whiteSpace: "nowrap" }}>
+          <Stack
+            direction="row"
+            spacing={0.5}
+            sx={{ alignItems: "center", whiteSpace: "nowrap", order: { xs: 2, md: 3 }, ml: { xs: "auto", md: 0 } }}
+          >
             <IconButton
               component={Link}
               to="/favoritos"
@@ -165,6 +220,7 @@ export default function Header() {
                   direction="row"
                   spacing={0.75}
                   component="button"
+                  aria-label="Minha conta"
                   onClick={(e) => setMenuEl(e.currentTarget)}
                   sx={{
                     alignItems: "center",
@@ -177,7 +233,7 @@ export default function Header() {
                   }}
                 >
                   <User size={20} strokeWidth={1.75} />
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600, display: { xs: "none", sm: "block" } }}>
                     {usuario?.nome?.split(" ")[0] || "Conta"}
                   </Typography>
                 </Stack>
@@ -206,10 +262,11 @@ export default function Header() {
                 spacing={0.75}
                 component={Link}
                 to="/entrar"
+                aria-label="Entrar"
                 sx={{ alignItems: "center", color: "text.primary", px: 1, py: 0.75 }}
               >
                 <LogIn size={20} strokeWidth={1.75} />
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                <Typography variant="body2" sx={{ fontWeight: 600, display: { xs: "none", sm: "block" } }}>
                   Entrar
                 </Typography>
               </Stack>
@@ -219,21 +276,29 @@ export default function Header() {
               direction="row"
               spacing={0.75}
               component="button"
+              aria-label="Abrir carrinho"
               onClick={abrirCarrinho}
               sx={{ alignItems: "center", border: 0, bgcolor: "transparent", cursor: "pointer", color: "text.primary", px: 1, py: 0.75 }}
             >
-              <Badge badgeContent={totalItensCarrinho} color="primary">
+              <Badge
+                badgeContent={totalItensCarrinho}
+                sx={{ "& .MuiBadge-badge": { bgcolor: "brand.dark", color: "brand.contrastText" } }}
+              >
                 <ShoppingBag size={20} strokeWidth={1.75} />
               </Badge>
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600, display: { xs: "none", sm: "block" } }}>
                 Carrinho
               </Typography>
             </Stack>
           </Stack>
-        </Stack>
+        </Box>
 
         <Box sx={{ position: "relative" }} onMouseLeave={agendarFechar}>
-          <Stack direction="row" spacing={3} sx={{ pb: 1.5, overflowX: "auto" }}>
+          <Stack
+            direction="row"
+            spacing={3}
+            sx={{ pb: 1.5, overflowX: "auto", whiteSpace: "nowrap", scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } }}
+          >
             <Typography component={NavLink} to="/produtos" end sx={navLinkSx} onMouseEnter={fecharImediato}>
               Todos
             </Typography>
@@ -244,7 +309,7 @@ export default function Header() {
                 to={`/categoria/${c.slug}`}
                 sx={[
                   navLinkSx,
-                  hovered === c.slug && { color: "primary.main", borderColor: "primary.main" },
+                  hovered === c.slug && { color: "brand.dark", borderColor: "brand.main" },
                 ]}
                 onMouseEnter={() => abrirMenu(c.slug)}
               >
@@ -268,7 +333,7 @@ export default function Header() {
                 border: "1px solid",
                 borderColor: "divider",
                 borderTop: "2px solid",
-                borderTopColor: "primary.main",
+                borderTopColor: "brand.main",
                 boxShadow: "0 12px 24px rgba(34, 26, 20, 0.08)",
                 px: 4,
                 py: 3,

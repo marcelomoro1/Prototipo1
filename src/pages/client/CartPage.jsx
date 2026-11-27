@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   Container,
   Grid,
@@ -10,18 +10,18 @@ import {
   TextField,
   Divider,
 } from "@mui/material";
+import { FaWhatsapp } from "react-icons/fa6";
 import EmptyState from "../../components/common/EmptyState.jsx";
 import Money from "../../components/common/Money.jsx";
 import ProductThumb from "../../components/common/ProductThumb.jsx";
 import { useCartStore } from "../../store/useCartStore.js";
-import { useAuthStore } from "../../store/useAuthStore.js";
 import { useToastStore } from "../../store/useToastStore.js";
 import { useProductsStore } from "../../store/useProductsStore.js";
+import { useSettingsStore } from "../../store/useSettingsStore.js";
 import { calcularOpcoesFrete, formatarCep, cepValido } from "../../utils/shipping.js";
+import { linkWhatsappComMensagem, montarMensagemPedido } from "../../utils/whatsapp.js";
 
 export default function CartPage() {
-  const navigate = useNavigate();
-  const userId = useAuthStore((s) => s.userId);
   const itens = useCartStore((s) => s.itens);
   const produtos = useProductsStore((s) => s.produtos);
   const cupom = useCartStore((s) => s.cupom);
@@ -31,6 +31,7 @@ export default function CartPage() {
   const removerCupom = useCartStore((s) => s.removerCupom);
   const subtotal = useCartStore((s) => s.subtotal());
   const descontoCupom = useCartStore((s) => s.descontoCupom());
+  const whatsappLoja = useSettingsStore((s) => s.loja.whatsapp);
   const mostrarToast = useToastStore((s) => s.mostrar);
 
   const [codigoCupom, setCodigoCupom] = useState("");
@@ -38,8 +39,10 @@ export default function CartPage() {
   const opcoesFrete = useMemo(() => calcularOpcoesFrete(cep), [cep]);
   const freteEstimado = opcoesFrete[0]?.custo ?? 0;
   const freteGratis = cupom?.tipo === "frete";
+  const cepInformado = cepValido(cep);
+  const frete = freteGratis ? 0 : cepInformado ? freteEstimado : 0;
 
-  const total = subtotal - descontoCupom + (freteGratis ? 0 : freteEstimado);
+  const total = subtotal - descontoCupom + frete;
 
   function handleCupom(e) {
     e.preventDefault();
@@ -48,12 +51,18 @@ export default function CartPage() {
     else mostrarToast(`Cupom ${r.cupom.codigo} aplicado: ${r.cupom.descricao}.`);
   }
 
-  function irParaCheckout() {
-    if (!userId) {
-      navigate("/entrar", { state: { from: { pathname: "/checkout" } } });
-      return;
-    }
-    navigate("/checkout");
+  function entrarEmContato() {
+    const mensagem = montarMensagemPedido({
+      itens,
+      enderecoEntrega: null,
+      metodoEnvio: cepInformado ? opcoesFrete[0] : null,
+      subtotal,
+      desconto: descontoCupom,
+      frete,
+      total,
+      cupom,
+    });
+    window.open(linkWhatsappComMensagem(whatsappLoja, mensagem), "_blank", "noopener,noreferrer");
   }
 
   if (itens.length === 0) {
@@ -207,8 +216,15 @@ export default function CartPage() {
               <Money value={Math.max(0, total)} variant="subtitle1" sx={{ fontWeight: 700 }} />
             </Stack>
 
-            <Button variant="contained" size="large" fullWidth onClick={irParaCheckout}>
-              Ir para o checkout
+            <Button
+              variant="contained"
+              color="success"
+              size="large"
+              fullWidth
+              startIcon={<FaWhatsapp />}
+              onClick={entrarEmContato}
+            >
+              Entrar em contato
             </Button>
           </Box>
         </Grid>

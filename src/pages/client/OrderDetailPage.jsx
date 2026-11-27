@@ -84,6 +84,10 @@ export default function OrderDetailPage() {
 
   return (
     <Container maxWidth="md" sx={{ py: 6 }}>
+      <Button component={Link} to="/pedidos" size="small" sx={{ mb: 2, px: 0 }}>
+        ← Voltar aos pedidos
+      </Button>
+
       <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "flex-start", mb: 4 }}>
         <Box>
           <Typography variant="h4">Pedido #{pedido.id}</Typography>

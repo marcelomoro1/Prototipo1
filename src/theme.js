@@ -22,6 +22,17 @@ const palette = {
     primary: "#221A14",
     secondary: "#786A5C",
   },
+  // Cores da logo (selo laranja/preto com detalhes dourados). Usadas como acento:
+  // "main" é o laranja da marca (fundos e detalhes grandes); "dark" tem contraste
+  // suficiente para texto branco/pequeno; "gold" é o dourado da cuia da logo.
+  brand: {
+    main: "#FA5803",
+    dark: "#C24402",
+    contrastText: "#FFFFFF",
+    gold: "#F1C77B",
+    goldDark: "#B8862E",
+    ink: "#1A1412",
+  },
   divider: "#E6DFD3",
   success: { main: "#4F7A4A" },
   warning: { main: "#B4802E" },

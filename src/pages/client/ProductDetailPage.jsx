@@ -14,6 +14,7 @@ import {
   Chip,
 } from "@mui/material";
 import { useShallow } from "zustand/react/shallow";
+import { FaWhatsapp } from "react-icons/fa6";
 import RatingText from "../../components/common/RatingText.jsx";
 import ProductCard from "../../components/common/ProductCard.jsx";
 import ProductThumb from "../../components/common/ProductThumb.jsx";
@@ -22,11 +23,13 @@ import { useCartStore } from "../../store/useCartStore.js";
 import { useFavoritesStore } from "../../store/useFavoritesStore.js";
 import { useAuthStore } from "../../store/useAuthStore.js";
 import { useReviewsStore } from "../../store/useReviewsStore.js";
+import { useSettingsStore } from "../../store/useSettingsStore.js";
 import { useToastStore } from "../../store/useToastStore.js";
 import { precoBaseAtual } from "../../data/products.js";
 import { formatarData } from "../../utils/format.js";
 import { produtosRelacionados } from "../../utils/recommendations.js";
 import { nomeCategoria } from "../../data/categories.js";
+import { linkWhatsappComMensagem } from "../../utils/whatsapp.js";
 
 export default function ProductDetailPage() {
   const { id } = useParams();
@@ -39,6 +42,7 @@ export default function ProductDetailPage() {
   const favoritos = useFavoritesStore(useShallow((s) => (userId ? s.listar(userId) : [])));
   const alternarFavorito = useFavoritesStore((s) => s.alternar);
   const avaliacoes = useReviewsStore(useShallow((s) => (produto ? s.doProduto(produto.id) : [])));
+  const whatsappLoja = useSettingsStore((s) => s.loja.whatsapp);
   const mostrarToast = useToastStore((s) => s.mostrar);
 
   const [selecao, setSelecao] = useState(() =>
@@ -46,6 +50,12 @@ export default function ProductDetailPage() {
   );
   const [personalizacaoTexto, setPersonalizacaoTexto] = useState("");
   const [quantidade, setQuantidade] = useState(1);
+  const [indiceImagem, setIndiceImagem] = useState(0);
+  const [produtoIdImagem, setProdutoIdImagem] = useState(produto?.id);
+  if (produto && produto.id !== produtoIdImagem) {
+    setProdutoIdImagem(produto.id);
+    setIndiceImagem(0);
+  }
 
   const relacionados = useMemo(
     () => (produto ? produtosRelacionados(produto, produtos) : []),
@@ -73,6 +83,7 @@ export default function ProductDetailPage() {
   const emFalta = produto.estoque <= 0;
   const eFavorito = userId && favoritos.includes(produto.id);
   const precisaTexto = produto.personalizacao && !personalizacaoTexto.trim();
+  const galeria = produto.imagens?.length ? produto.imagens : produto.imagem ? [produto.imagem] : [];
 
   function alterarSelecao(chave, valor) {
     if (valor === null) return;
@@ -122,9 +133,38 @@ export default function ProductDetailPage() {
 
       <Grid container spacing={6}>
         <Grid size={{ xs: 12, md: 6 }}>
-          <Box sx={{ aspectRatio: "4 / 3", overflow: "hidden", border: "1px solid", borderColor: "divider" }}>
-            <ProductThumb imagem={produto.imagem} subcategoria={produto.subcategoria} alt={produto.nome} />
+          <Box
+            sx={{
+              aspectRatio: "4 / 3",
+              overflow: "hidden",
+              border: "1px solid",
+              borderColor: "divider",
+              mb: galeria.length > 1 ? 1.5 : 0,
+            }}
+          >
+            <ProductThumb imagem={galeria[indiceImagem]} subcategoria={produto.subcategoria} alt={produto.nome} />
           </Box>
+          {galeria.length > 1 && (
+            <Stack direction="row" spacing={1}>
+              {galeria.map((src, idx) => (
+                <Box
+                  key={idx}
+                  onClick={() => setIndiceImagem(idx)}
+                  sx={{
+                    width: 64,
+                    height: 64,
+                    flexShrink: 0,
+                    border: "2px solid",
+                    borderColor: idx === indiceImagem ? "primary.main" : "divider",
+                    overflow: "hidden",
+                    cursor: "pointer",
+                  }}
+                >
+                  <ProductThumb imagem={src} subcategoria={produto.subcategoria} alt={`${produto.nome} ${idx + 1}`} />
+                </Box>
+              ))}
+            </Stack>
+          )}
         </Grid>
 
         <Grid size={{ xs: 12, md: 6 }}>
@@ -223,6 +263,19 @@ export default function ProductDetailPage() {
               {eFavorito ? "Remover dos favoritos" : "Favoritar"}
             </Button>
           </Stack>
+
+          <Button
+            variant="text"
+            color="success"
+            startIcon={<FaWhatsapp />}
+            component="a"
+            href={linkWhatsappComMensagem(whatsappLoja, `Olá! Tenho uma dúvida sobre o produto "${produto.nome}".`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            sx={{ mt: 2 }}
+          >
+            Entrar em contato
+          </Button>
         </Grid>
       </Grid>
 

@@ -39,6 +39,26 @@ export const useUsersStore = create(
         return { ok: true, usuario: user };
       },
 
+      // Cria (ou reaproveita, se o e-mail já existir) um cliente sem senha — usado ao
+      // cadastrar manualmente um pedido no admin para um cliente que ainda não tem conta.
+      criarClienteRapido: ({ nome, email, telefone }) => {
+        let user = email ? get().buscarPorEmail(email) : null;
+        if (!user) {
+          const id = gerarId("user");
+          user = {
+            id,
+            nome,
+            email: email || `${id}@convidado.local`,
+            telefone: telefone || "",
+            senha: null,
+            role: "cliente",
+            criadoEm: new Date().toISOString().slice(0, 10),
+          };
+          set((s) => ({ usuarios: [...s.usuarios, user] }));
+        }
+        return user;
+      },
+
       loginSocialMock: (nome, email) => {
         let user = get().buscarPorEmail(email);
         if (!user) {
@@ -114,6 +134,19 @@ export const useUsersStore = create(
         set((s) => ({ enderecos: s.enderecos.filter((e) => e.id !== enderecoId) }));
       },
     }),
-    { name: "as-usuarios" }
+    {
+      name: "as-usuarios",
+      version: 2,
+      // v2: garante que novas contas seed (ex: login rápido "teste"/"teste") apareçam
+      // mesmo para quem já tinha o estado antigo salvo no localStorage.
+      migrate: (persisted, version) => {
+        if (version >= 2) return persisted;
+        const usuarios = persisted?.usuarios || [];
+        USUARIOS_SEED.forEach((seed) => {
+          if (!usuarios.some((u) => u.id === seed.id)) usuarios.push(seed);
+        });
+        return { ...persisted, usuarios };
+      },
+    }
   )
 );

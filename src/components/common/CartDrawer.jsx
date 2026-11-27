@@ -1,16 +1,17 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Drawer, Box, Typography, IconButton, Stack, Divider, Button } from "@mui/material";
 import { X } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa6";
 import Money from "./Money.jsx";
 import EmptyState from "./EmptyState.jsx";
 import ProductThumb from "./ProductThumb.jsx";
 import { useCartDrawerStore } from "../../store/useCartDrawerStore.js";
 import { useCartStore } from "../../store/useCartStore.js";
-import { useAuthStore } from "../../store/useAuthStore.js";
 import { useProductsStore } from "../../store/useProductsStore.js";
+import { useSettingsStore } from "../../store/useSettingsStore.js";
+import { linkWhatsappComMensagem, montarMensagemPedido } from "../../utils/whatsapp.js";
 
 export default function CartDrawer() {
-  const navigate = useNavigate();
   const aberto = useCartDrawerStore((s) => s.aberto);
   const fechar = useCartDrawerStore((s) => s.fechar);
 
@@ -21,17 +22,23 @@ export default function CartDrawer() {
   const subtotal = useCartStore((s) => s.subtotal());
   const descontoCupom = useCartStore((s) => s.descontoCupom());
   const cupom = useCartStore((s) => s.cupom);
-  const userId = useAuthStore((s) => s.userId);
+  const whatsappLoja = useSettingsStore((s) => s.loja.whatsapp);
 
   const total = Math.max(0, subtotal - descontoCupom);
 
-  function irParaCheckout() {
+  function entrarEmContato() {
+    const mensagem = montarMensagemPedido({
+      itens,
+      enderecoEntrega: null,
+      metodoEnvio: null,
+      subtotal,
+      desconto: descontoCupom,
+      frete: 0,
+      total,
+      cupom,
+    });
     fechar();
-    if (!userId) {
-      navigate("/entrar", { state: { from: { pathname: "/checkout" } } });
-      return;
-    }
-    navigate("/checkout");
+    window.open(linkWhatsappComMensagem(whatsappLoja, mensagem), "_blank", "noopener,noreferrer");
   }
 
   return (
@@ -129,13 +136,13 @@ export default function CartDrawer() {
                 <Money value={total} variant="subtitle1" sx={{ fontWeight: 700 }} />
               </Stack>
               <Typography variant="caption" color="text.secondary">
-                Frete calculado no checkout
+                Frete a combinar no WhatsApp
               </Typography>
             </Stack>
 
             <Stack spacing={1}>
-              <Button variant="contained" size="large" onClick={irParaCheckout}>
-                Finalizar compra
+              <Button variant="contained" color="success" size="large" startIcon={<FaWhatsapp />} onClick={entrarEmContato}>
+                Entrar em contato
               </Button>
               <Button component={Link} to="/carrinho" variant="outlined" onClick={fechar}>
                 Ver carrinho completo

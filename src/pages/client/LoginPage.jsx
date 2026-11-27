@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Container, Box, Typography, TextField, Button, Stack, Alert, Divider } from "@mui/material";
 import { useAuthStore } from "../../store/useAuthStore.js";
+import { LOGOS } from "../../data/brand.js";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -31,7 +32,13 @@ export default function LoginPage() {
   }
 
   return (
-    <Container maxWidth="xs" sx={{ py: 10 }}>
+    <Container maxWidth="xs" sx={{ py: { xs: 6, md: 10 } }}>
+      <Box
+        component="img"
+        src={LOGOS.emblema}
+        alt="Artes e Sabores das Gurias"
+        sx={{ width: 88, height: 88, borderRadius: "50%", display: "block", mb: 3 }}
+      />
       <Typography variant="h4" sx={{ mb: 0.5 }}>
         Entrar
       </Typography>
@@ -44,7 +51,7 @@ export default function LoginPage() {
           {erro && <Alert severity="error" icon={false}>{erro}</Alert>}
           <TextField
             label="E-mail"
-            type="email"
+            type="text"
             required
             fullWidth
             value={email}
@@ -89,6 +96,9 @@ export default function LoginPage() {
         </Typography>
         <Typography variant="caption" color="text.secondary" component="div">
           Admin: admin@artesesabores.com.br / admin123
+        </Typography>
+        <Typography variant="caption" color="text.secondary" component="div">
+          Admin (rápido): teste / teste
         </Typography>
       </Box>
     </Container>

@@ -71,9 +71,12 @@ export default function AdminProductsPage() {
                 </Box>
               </TableCell>
               <TableCell>
-                <Typography component={Link} to={`/admin/produtos/${p.id}/editar`} variant="body2" sx={{ fontWeight: 600 }}>
-                  {p.nome}
-                </Typography>
+                <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+                  <Typography component={Link} to={`/admin/produtos/${p.id}/editar`} variant="body2" sx={{ fontWeight: 600 }}>
+                    {p.nome}
+                  </Typography>
+                  {p.destaque && <Chip size="small" label="Principal" color="primary" variant="outlined" />}
+                </Stack>
               </TableCell>
               <TableCell>
                 <Typography variant="body2" color="text.secondary">

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   Typography,
@@ -10,13 +10,14 @@ import {
   Grid,
   Paper,
   Divider,
-  FormControlLabel,
-  Checkbox,
   IconButton,
+  Chip,
+  Autocomplete,
 } from "@mui/material";
 import { useProductsStore } from "../../store/useProductsStore.js";
 import { useCategoriesStore } from "../../store/useCategoriesStore.js";
 import { useToastStore } from "../../store/useToastStore.js";
+import { arquivoParaDataUrl } from "../../utils/image.js";
 
 const PRODUTO_VAZIO = {
   id: "",
@@ -28,11 +29,41 @@ const PRODUTO_VAZIO = {
   descricaoCurta: "",
   descricaoCompleta: "",
   material: "",
+  peso: "",
+  quantidade: "",
   estoque: 0,
-  variantes: [],
-  personalizacao: null,
   tags: [],
+  imagens: [],
 };
+
+const CORES_SUGERIDAS = [
+  "Natural",
+  "Branco",
+  "Preto",
+  "Marrom",
+  "Bege",
+  "Dourado",
+  "Prateado",
+  "Verde",
+  "Azul",
+  "Vermelho",
+  "Amarelo",
+  "Rosa",
+  "Lilás",
+];
+
+// Separa o grupo de variantes "cor" (gerenciado neste formulário) de quaisquer outros
+// grupos que o produto já tivesse (ex: Tamanho, de cadastros antigos) — esses são
+// preservados sem uma UI própria aqui, só para não perder dados ao editar.
+function gruposDeVariantes(produto) {
+  const variantes = produto?.variantes || [];
+  const grupoCor = variantes.find((g) => g.chave === "cor");
+  return {
+    cor: grupoCor?.opcoes?.[0]?.valor || "",
+    coresExtras: grupoCor?.opcoes?.slice(1) || [],
+    outrasVariantes: variantes.filter((g) => g.chave !== "cor"),
+  };
+}
 
 export default function AdminProductFormPage() {
   const { id } = useParams();
@@ -45,54 +76,100 @@ export default function AdminProductFormPage() {
   const categorias = useCategoriesStore((s) => s.categorias);
   const mostrarToast = useToastStore((s) => s.mostrar);
 
-  const [form, setForm] = useState(() =>
-    editando && produtoExistente
-      ? {
-          ...produtoExistente,
-          precoBase: String(produtoExistente.precoBase),
-          precoPromocional: produtoExistente.precoPromocional ? String(produtoExistente.precoPromocional) : "",
-        }
-      : PRODUTO_VAZIO
-  );
-  const [personalizavel, setPersonalizavel] = useState(Boolean(produtoExistente?.personalizacao));
+  const [form, setForm] = useState(() => {
+    if (editando && produtoExistente) {
+      const { cor, coresExtras, outrasVariantes } = gruposDeVariantes(produtoExistente);
+      return {
+        ...produtoExistente,
+        precoBase: String(produtoExistente.precoBase),
+        precoPromocional: produtoExistente.precoPromocional ? String(produtoExistente.precoPromocional) : "",
+        peso: produtoExistente.peso ?? "",
+        quantidade: produtoExistente.quantidade ?? "",
+        imagens: produtoExistente.imagens?.length
+          ? produtoExistente.imagens
+          : produtoExistente.imagem
+            ? [produtoExistente.imagem]
+            : [],
+        cor,
+        coresExtras,
+        outrasVariantes,
+      };
+    }
+    return { ...PRODUTO_VAZIO, cor: "", coresExtras: [], outrasVariantes: [] };
+  });
+  const [enviandoFotos, setEnviandoFotos] = useState(false);
+  const inputFotosRef = useRef(null);
 
   function campo(chave) {
     return { value: form[chave], onChange: (e) => setForm((f) => ({ ...f, [chave]: e.target.value })) };
   }
 
-  function adicionarGrupoVariante() {
-    setForm((f) => ({
-      ...f,
-      variantes: [...f.variantes, { chave: `var${f.variantes.length}`, label: "", opcoes: [{ valor: "", precoAdicional: 0 }] }],
-    }));
+  function adicionarCorExtra() {
+    setForm((f) => ({ ...f, coresExtras: [...f.coresExtras, { valor: "", precoAdicional: 0 }] }));
   }
-  function atualizarGrupo(idx, dados) {
-    setForm((f) => ({ ...f, variantes: f.variantes.map((g, i) => (i === idx ? { ...g, ...dados } : g)) }));
+  function atualizarCorExtra(idx, dados) {
+    setForm((f) => ({ ...f, coresExtras: f.coresExtras.map((o, i) => (i === idx ? { ...o, ...dados } : o)) }));
   }
-  function removerGrupo(idx) {
-    setForm((f) => ({ ...f, variantes: f.variantes.filter((_, i) => i !== idx) }));
+  function removerCorExtra(idx) {
+    setForm((f) => ({ ...f, coresExtras: f.coresExtras.filter((_, i) => i !== idx) }));
   }
-  function adicionarOpcao(idx) {
-    atualizarGrupo(idx, { opcoes: [...form.variantes[idx].opcoes, { valor: "", precoAdicional: 0 }] });
+
+  async function adicionarFotos(e) {
+    const arquivos = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (arquivos.length === 0) return;
+    setEnviandoFotos(true);
+    try {
+      const dataUrls = await Promise.all(arquivos.map(arquivoParaDataUrl));
+      setForm((f) => ({ ...f, imagens: [...f.imagens, ...dataUrls] }));
+    } catch {
+      mostrarToast("Não foi possível carregar uma das fotos.", "error");
+    } finally {
+      setEnviandoFotos(false);
+    }
   }
-  function atualizarOpcao(idxGrupo, idxOpcao, dados) {
-    const opcoes = form.variantes[idxGrupo].opcoes.map((o, i) => (i === idxOpcao ? { ...o, ...dados } : o));
-    atualizarGrupo(idxGrupo, { opcoes });
+  function removerFoto(idx) {
+    setForm((f) => ({ ...f, imagens: f.imagens.filter((_, i) => i !== idx) }));
   }
-  function removerOpcao(idxGrupo, idxOpcao) {
-    atualizarGrupo(idxGrupo, { opcoes: form.variantes[idxGrupo].opcoes.filter((_, i) => i !== idxOpcao) });
+  function tornarCapa(idx) {
+    setForm((f) => {
+      const imagens = [...f.imagens];
+      const [foto] = imagens.splice(idx, 1);
+      imagens.unshift(foto);
+      return { ...f, imagens };
+    });
   }
 
   function handleSubmit(e) {
     e.preventDefault();
+
+    const grupoCor = form.cor.trim()
+      ? [
+          {
+            chave: "cor",
+            label: "Cor",
+            opcoes: [
+              { valor: form.cor.trim(), precoAdicional: 0 },
+              ...form.coresExtras
+                .filter((o) => o.valor.trim())
+                .map((o) => ({ valor: o.valor.trim(), precoAdicional: Number(o.precoAdicional) || 0 })),
+            ],
+          },
+        ]
+      : [];
+
+    const { cor: _cor, coresExtras: _coresExtras, outrasVariantes, ...resto } = form;
+
     const dados = {
-      ...form,
+      ...resto,
       precoBase: Number(form.precoBase),
       precoPromocional: form.precoPromocional ? Number(form.precoPromocional) : null,
       estoque: Number(form.estoque),
-      personalizacao: personalizavel
-        ? form.personalizacao || { label: "Personalização", maxCaracteres: 20, precoAdicional: 0, prazoExtraDias: 5 }
-        : null,
+      peso: form.peso !== "" ? Number(form.peso) : null,
+      quantidade: form.quantidade !== "" ? Number(form.quantidade) : null,
+      imagens: form.imagens,
+      imagem: form.imagens[0] || null,
+      variantes: [...outrasVariantes, ...grupoCor],
     };
 
     if (editando) {
@@ -114,7 +191,16 @@ export default function AdminProductFormPage() {
       <Grid container spacing={4}>
         <Grid size={{ xs: 12, md: 7 }}>
           <Stack spacing={2}>
-            <TextField label="Nome" required {...campo("nome")} />
+            <Stack direction="row" spacing={2}>
+              <TextField
+                label="Código do produto (SKU)"
+                sx={{ flex: 1 }}
+                disabled={editando}
+                helperText={editando ? "Não pode ser alterado" : "Opcional — gerado automaticamente se vazio"}
+                {...campo("id")}
+              />
+              <TextField label="Nome" required sx={{ flex: 2 }} {...campo("nome")} />
+            </Stack>
             <Stack direction="row" spacing={2}>
               <TextField label="Categoria" select required sx={{ flex: 1 }} {...campo("categoria")}>
                 {categorias.map((c) => (
@@ -134,114 +220,149 @@ export default function AdminProductFormPage() {
               <TextField label="Preço promocional (R$)" type="number" sx={{ flex: 1 }} {...campo("precoPromocional")} />
               <TextField label="Estoque" type="number" required sx={{ flex: 1 }} {...campo("estoque")} />
             </Stack>
+
+            <Stack direction="row" spacing={2}>
+              <TextField label="Peso (g)" type="number" sx={{ flex: 1 }} {...campo("peso")} />
+              <TextField label="Quantidade (itens no kit)" type="number" sx={{ flex: 1 }} {...campo("quantidade")} />
+            </Stack>
+
+            <Paper variant="outlined" sx={{ p: 2.5 }}>
+              <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 2 }}>
+                <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                  Fotos do produto
+                </Typography>
+                <Button size="small" disabled={enviandoFotos} onClick={() => inputFotosRef.current?.click()}>
+                  {enviandoFotos ? "Enviando..." : "+ Adicionar fotos"}
+                </Button>
+                <input
+                  ref={inputFotosRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  hidden
+                  onChange={adicionarFotos}
+                />
+              </Stack>
+
+              {form.imagens.length === 0 ? (
+                <Typography variant="caption" color="text.secondary">
+                  Nenhuma foto adicionada — o produto exibirá um espaço reservado no lugar da imagem.
+                </Typography>
+              ) : (
+                <Grid container spacing={1.5}>
+                  {form.imagens.map((src, idx) => (
+                    <Grid key={idx} size={4}>
+                      <Box
+                        sx={{
+                          position: "relative",
+                          aspectRatio: "1 / 1",
+                          border: "1px solid",
+                          borderColor: idx === 0 ? "primary.main" : "divider",
+                          overflow: "hidden",
+                        }}
+                      >
+                        <Box
+                          component="img"
+                          src={src}
+                          alt={`Foto ${idx + 1}`}
+                          sx={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                        />
+                        <IconButton
+                          size="small"
+                          onClick={() => removerFoto(idx)}
+                          sx={{
+                            position: "absolute",
+                            top: 2,
+                            right: 2,
+                            bgcolor: "background.paper",
+                            "&:hover": { bgcolor: "background.paper" },
+                          }}
+                        >
+                          ×
+                        </IconButton>
+                        {idx === 0 ? (
+                          <Chip size="small" label="Capa" color="primary" sx={{ position: "absolute", bottom: 2, left: 2 }} />
+                        ) : (
+                          <Button
+                            size="small"
+                            onClick={() => tornarCapa(idx)}
+                            sx={{
+                              position: "absolute",
+                              bottom: 2,
+                              left: 2,
+                              minWidth: 0,
+                              px: 0.75,
+                              fontSize: 11,
+                              bgcolor: "background.paper",
+                              "&:hover": { bgcolor: "background.paper" },
+                            }}
+                          >
+                            Tornar capa
+                          </Button>
+                        )}
+                      </Box>
+                    </Grid>
+                  ))}
+                </Grid>
+              )}
+            </Paper>
           </Stack>
         </Grid>
 
         <Grid size={{ xs: 12, md: 5 }}>
-          <Paper variant="outlined" sx={{ p: 2.5, mb: 2.5 }}>
-            <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 2 }}>
-              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                Variantes
+          <Paper variant="outlined" sx={{ p: 2.5 }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
+              Cores
+            </Typography>
+
+            <Autocomplete
+              freeSolo
+              size="small"
+              options={CORES_SUGERIDAS}
+              inputValue={form.cor}
+              onInputChange={(_, valor) => setForm((f) => ({ ...f, cor: valor }))}
+              renderInput={(params) => <TextField {...params} label="Cor principal" />}
+              sx={{ mb: 2.5 }}
+            />
+
+            <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 1.5 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                Cores extras disponíveis
               </Typography>
-              <Button size="small" onClick={adicionarGrupoVariante}>
-                + Grupo
+              <Button size="small" onClick={adicionarCorExtra}>
+                + Cor extra
               </Button>
             </Stack>
 
-            <Stack spacing={2}>
-              {form.variantes.map((grupo, idxGrupo) => (
-                <Box key={idxGrupo} sx={{ border: "1px solid", borderColor: "divider", p: 1.5 }}>
-                  <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
-                    <TextField
-                      size="small"
-                      label="Nome do grupo (ex: Tamanho)"
-                      fullWidth
-                      value={grupo.label}
-                      onChange={(e) => atualizarGrupo(idxGrupo, { label: e.target.value })}
-                    />
-                    <Button size="small" color="error" onClick={() => removerGrupo(idxGrupo)}>
-                      Remover
-                    </Button>
-                  </Stack>
-                  <Stack spacing={1}>
-                    {grupo.opcoes.map((o, idxOpcao) => (
-                      <Stack key={idxOpcao} direction="row" spacing={1}>
-                        <TextField
-                          size="small"
-                          label="Opção"
-                          value={o.valor}
-                          onChange={(e) => atualizarOpcao(idxGrupo, idxOpcao, { valor: e.target.value })}
-                        />
-                        <TextField
-                          size="small"
-                          label="Adicional (R$)"
-                          type="number"
-                          sx={{ width: 130 }}
-                          value={o.precoAdicional}
-                          onChange={(e) => atualizarOpcao(idxGrupo, idxOpcao, { precoAdicional: Number(e.target.value) })}
-                        />
-                        <IconButton size="small" onClick={() => removerOpcao(idxGrupo, idxOpcao)}>
-                          ×
-                        </IconButton>
-                      </Stack>
-                    ))}
-                    <Button size="small" sx={{ alignSelf: "flex-start" }} onClick={() => adicionarOpcao(idxGrupo)}>
-                      + Opção
-                    </Button>
-                  </Stack>
-                </Box>
+            <Stack spacing={1}>
+              {form.coresExtras.map((o, idx) => (
+                <Stack key={idx} direction="row" spacing={1}>
+                  <TextField
+                    size="small"
+                    label="Cor"
+                    fullWidth
+                    value={o.valor}
+                    onChange={(e) => atualizarCorExtra(idx, { valor: e.target.value })}
+                  />
+                  <TextField
+                    size="small"
+                    label="Adicional (R$)"
+                    type="number"
+                    sx={{ width: 130 }}
+                    value={o.precoAdicional}
+                    onChange={(e) => atualizarCorExtra(idx, { precoAdicional: Number(e.target.value) })}
+                  />
+                  <IconButton size="small" onClick={() => removerCorExtra(idx)}>
+                    ×
+                  </IconButton>
+                </Stack>
               ))}
-              {form.variantes.length === 0 && (
+              {form.coresExtras.length === 0 && (
                 <Typography variant="caption" color="text.secondary">
-                  Nenhuma variante — o produto será vendido em uma única versão.
+                  Nenhuma cor extra — o produto será vendido só na cor principal.
                 </Typography>
               )}
             </Stack>
-          </Paper>
-
-          <Paper variant="outlined" sx={{ p: 2.5 }}>
-            <FormControlLabel
-              control={<Checkbox checked={personalizavel} onChange={(e) => setPersonalizavel(e.target.checked)} />}
-              label="Produto aceita personalização"
-            />
-            {personalizavel && (
-              <Stack spacing={2} sx={{ mt: 1 }}>
-                <TextField
-                  size="small"
-                  label="Instrução ao cliente"
-                  value={form.personalizacao?.label || ""}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, personalizacao: { ...(f.personalizacao || {}), label: e.target.value } }))
-                  }
-                />
-                <Stack direction="row" spacing={2}>
-                  <TextField
-                    size="small"
-                    type="number"
-                    label="Máx. caracteres"
-                    value={form.personalizacao?.maxCaracteres || 20}
-                    onChange={(e) =>
-                      setForm((f) => ({
-                        ...f,
-                        personalizacao: { ...(f.personalizacao || {}), maxCaracteres: Number(e.target.value) },
-                      }))
-                    }
-                  />
-                  <TextField
-                    size="small"
-                    type="number"
-                    label="Dias extras de produção"
-                    value={form.personalizacao?.prazoExtraDias || 5}
-                    onChange={(e) =>
-                      setForm((f) => ({
-                        ...f,
-                        personalizacao: { ...(f.personalizacao || {}), prazoExtraDias: Number(e.target.value) },
-                      }))
-                    }
-                  />
-                </Stack>
-              </Stack>
-            )}
           </Paper>
         </Grid>
       </Grid>
